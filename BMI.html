@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Health Dashboard</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#74ebd5,#ACB6E5);
+    padding:20px;
+}
+
+.container{
+    width:650px;
+    max-width:100%;
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    color:#333;
+}
+
+.input-group{
+    margin-bottom:20px;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:bold;
+    color:#444;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:2px solid #ddd;
+    border-radius:8px;
+    font-size:16px;
+    outline:none;
+}
+
+input:focus{
+    border-color:#6c63ff;
+}
+
+.buttons{
+    display:flex;
+    gap:10px;
+}
+
+button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.calculate{
+    background:#6c63ff;
+}
+
+.reset{
+    background:#ff5a5a;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+.result{
+    display:none;
+    margin-top:25px;
+    padding:20px;
+    background:#f4f4f4;
+    border-radius:12px;
+}
+
+#bmiValue{
+    font-size:40px;
+    font-weight:bold;
+    text-align:center;
+    margin:10px 0;
+}
+
+#status{
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+.info-box{
+    background:#eef6ff;
+    padding:15px;
+    border-left:5px solid #6c63ff;
+    border-radius:8px;
+    margin-top:15px;
+}
+
+.info-box p{
+    margin:8px 0;
+    line-height:1.6;
+}
+
+.meter{
+    width:100%;
+    height:25px;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:20px;
+}
+
+#meterFill{
+    width:0%;
+    height:100%;
+    transition:0.5s;
+}
+
+.history{
+    margin-top:25px;
+}
+
+.history h3{
+    margin-bottom:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#6c63ff;
+    color:white;
+}
+
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:gray;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>💪 BMI Health Dashboard</h1>
+
+    <div class="input-group">
+        <label>Weight (kg)</label>
+        <input type="number" id="weight" placeholder="Enter your weight">
+    </div>
+
+    <div class="input-group">
+        <label>Height (cm)</label>
+        <input type="number" id="height" placeholder="Enter your height">
+    </div>
+
+    <div class="buttons">
+        <button class="calculate" onclick="calculateBMI()">
+            Calculate BMI
+        </button>
+
+        <button class="reset" onclick="resetForm()">
+            Reset
+        </button>
+    </div>
+
+    <div class="result" id="resultBox">
+
+        <h2 style="text-align:center;">Your Result</h2>
+
+        <div id="bmiValue">0</div>
+
+        <div id="status"></div>
+
+        <div class="info-box">
+
+            <p id="healthyRange"></p>
+
+            <p id="difference"></p>
+
+            <p id="advice"></p>
+
+        </div>
+
+        <div class="meter">
+            <div id="meterFill"></div>
+        </div>
+
+    </div>
+
+    <div class="history">
+
+        <h3>📋 BMI History</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Weight</th>
+                    <th>Height</th>
+                    <th>BMI</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="historyBody">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="footer">
+        Stay Healthy 🌱
+    </div>
+
+</div>
+
+<script>
+
+function calculateBMI(){
+
+    let weight =
+    parseFloat(document.getElementById("weight").value);
+
+    let heightCm =
+    parseFloat(document.getElementById("height").value);
+
+    if(
+        isNaN(weight) ||
+        isNaN(heightCm) ||
+        weight <= 0 ||
+        heightCm <= 0
+    ){
+        alert("Please enter valid values.");
+        return;
+    }
+
+    let height = heightCm / 100;
+
+    let bmi =
+    weight / (height * height);
+
+    let bmiDisplay =
+    bmi.toFixed(2);
+
+    let category = "";
+    let advice = "";
+
+    let minHealthyWeight =
+    18.5 * height * height;
+
+    let maxHealthyWeight =
+    24.9 * height * height;
+
+    let idealWeight =
+    ((minHealthyWeight + maxHealthyWeight) / 2).toFixed(1);
+
+    if(bmi < 18.5){
+
+        category = "🟡 Underweight";
+
+        let gain =
+        (minHealthyWeight - weight).toFixed(1);
+
+        advice =
+        `You should gain about ${gain} kg to enter the healthy range.`;
+
+    }
+
+    else if(bmi < 25){
+
+        category = "🟢 Normal Weight";
+
+        advice =
+        `Excellent! Your weight is already in the healthy range.`;
+
+    }
+
+    else if(bmi < 30){
+
+        category = "🟠 Overweight";
+
+        let lose =
+        (weight - maxHealthyWeight).toFixed(1);
+
+        advice =
+        `You should lose about ${lose} kg to enter the healthy range.`;
+
+    }
+
+    else{
+
+        category = "🔴 Obese";
+
+        let lose =
+        (weight - maxHealthyWeight).toFixed(1);
+
+        advice =
+        `You should lose about ${lose} kg to enter the healthy range.`;
+
+    }
+
+    document.getElementById("bmiValue").innerText =
+    bmiDisplay;
+
+    document.getElementById("status").innerText =
+    category;
+
+    document.getElementById("healthyRange").innerHTML =
+    `<b>Healthy Weight Range:</b>
+    ${minHealthyWeight.toFixed(1)} kg - ${maxHealthyWeight.toFixed(1)} kg
+    <br><br>
+    <b>Ideal Weight:</b> ${idealWeight} kg`;
+
+    let differenceText = "";
+
+    if(weight < minHealthyWeight){
+
+        differenceText =
+        `⬆️ You are ${(minHealthyWeight - weight).toFixed(1)} kg below the healthy range.`;
+
+    }
+
+    else if(weight > maxHealthyWeight){
+
+        differenceText =
+        `⬇️ You are ${(weight - maxHealthyWeight).toFixed(1)} kg above the healthy range.`;
+
+    }
+
+    else{
+
+        differenceText =
+        `🎉 Your weight is within the healthy range.`;
+
+    }
+
+    document.getElementById("difference").innerHTML =
+    differenceText;
+
+    document.getElementById("advice").innerHTML =
+    advice;
+
+    document.getElementById("resultBox").style.display =
+    "block";
+
+    let meter =
+    document.getElementById("meterFill");
+
+    let percentage =
+    (bmi / 40) * 100;
+
+    if(percentage > 100){
+        percentage = 100;
+    }
+
+    meter.style.width =
+    percentage + "%";
+
+    if(bmi < 18.5){
+
+        meter.style.background =
+        "orange";
+
+    }
+
+    else if(bmi < 25){
+
+        meter.style.background =
+        "green";
+
+    }
+
+    else if(bmi < 30){
+
+        meter.style.background =
+        "gold";
+
+    }
+
+    else{
+
+        meter.style.background =
+        "red";
+
+    }
+
+    let row = `
+    <tr>
+        <td>${weight}</td>
+        <td>${heightCm}</td>
+        <td>${bmiDisplay}</td>
+        <td>${category}</td>
+    </tr>
+    `;
+
+    document
+    .getElementById("historyBody")
+    .insertAdjacentHTML("beforeend",row);
+
+}
+
+function resetForm(){
+
+    document.getElementById("weight").value = "";
+    document.getElementById("height").value = "";
+
+    document.getElementById("resultBox").style.display =
+    "none";
+
+}
+
+</script>
+
+</body>
+</html>
