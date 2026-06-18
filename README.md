@@ -1,2 +1,24 @@
-# BMI-Calculator
-A responsive BMI Calculator built using HTML, CSS, and JavaScript. Calculates BMI, displays health status, healthy weight range, ideal weight, weight gain/loss recommendations, BMI meter, and history tracking.
+# BMI Calculator
+
+A responsive BMI Calculator built with HTML, CSS, and JavaScript.
+
+## Features
+
+- BMI Calculation
+- Health Status Detection
+- Healthy Weight Range
+- Ideal Weight Suggestion
+- Weight Gain/Loss Recommendation
+- BMI Progress Meter
+- BMI History Table
+- Responsive Design
+
+## Technologies Used
+
+- HTML5
+- CSS3
+- JavaScript
+
+## Author
+
+Harchitha Narayanan
