@@ -8,8 +8,6 @@ A responsive BMI Calculator built with HTML, CSS, and JavaScript.
 - Health Status Detection
 - Healthy Weight Range
 - Ideal Weight Suggestion
-- Weight Gain/Loss Recommendation
-- BMI Progress Meter
 - BMI History Table
 - Responsive Design
 
